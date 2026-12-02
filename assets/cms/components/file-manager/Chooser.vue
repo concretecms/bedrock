@@ -227,13 +227,16 @@ export default {
         },
         activateTabByKey(key) {
             var my = this
+            var isMatch = function(item) {
+                return item.componentKey === key || (item.componentKey + ':' + item.id) === key
+            }
             this.choosers.forEach(function(chooser) {
-                if (chooser.componentKey === key) {
+                if (isMatch(chooser)) {
                     my.activateTab(chooser)
                 }
             })
             this.uploaders.forEach(function(uploader) {
-                if (uploader.componentKey === key) {
+                if (isMatch(uploader)) {
                     my.activateTab(uploader)
                 }
             })
@@ -242,7 +245,15 @@ export default {
             this.activeNavItem = item
 
             // Store the last selected tab ID in a cookie (expires in 7 days)
-            $.cookie('ConcreteFileChooserItemKey', item.componentKey, { expires: 7, path: '/' })
+            // Include the id when several tabs share this component key, such as favorite folders.
+            var itemKey = item.componentKey
+            var sameType = this.choosers.concat(this.uploaders).filter(function(candidate) {
+                return candidate.componentKey === item.componentKey
+            })
+            if (sameType.length > 1) {
+                itemKey += ':' + item.id
+            }
+            $.cookie('ConcreteFileChooserItemKey', itemKey, { expires: 7, path: '/' })
 
             // Reset Selected Files because the component always rerender after Tab switch
             // Otherwise we have to use keep-alive built-in component [@see https://vuejs.org/v2/api/#keep-alive]
