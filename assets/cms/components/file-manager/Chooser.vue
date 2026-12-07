@@ -160,7 +160,7 @@ export default {
 
         const fileChooserItemKey = $.cookie('ConcreteFileChooserItemKey')
         if (fileChooserItemKey) {
-            this.activateTabByKey(fileChooserItemKey)
+            this.activateTabByKey(fileChooserItemKey, $.cookie('ConcreteFileChooserItemId'))
         }
     },
     watch: {
@@ -225,24 +225,27 @@ export default {
         isChooseFilesMode() {
             return this.activeNavItem.componentKey !== 'file-upload' && this.activeNavItem.componentKey !== 'external-file-provider'
         },
-        activateTabByKey(key) {
-            var my = this
-            this.choosers.forEach(function(chooser) {
-                if (chooser.componentKey === key) {
-                    my.activateTab(chooser)
-                }
-            })
-            this.uploaders.forEach(function(uploader) {
-                if (uploader.componentKey === key) {
-                    my.activateTab(uploader)
-                }
-            })
+        activateTabByKey(key, id) {
+            // Several tabs can share the same component key (e.g. one per favorite folder),
+            // so prefer an exact match on the ID, then fall back to the first tab with that key.
+            const items = this.choosers.concat(this.uploaders)
+            let match
+            if (id !== undefined && id !== null && id !== '') {
+                match = items.find((item) => item.componentKey === key && String(item.id) === String(id))
+            }
+            if (!match) {
+                match = items.find((item) => item.componentKey === key)
+            }
+            if (match) {
+                this.activateTab(match)
+            }
         },
         activateTab(item) {
             this.activeNavItem = item
 
-            // Store the last selected tab ID in a cookie (expires in 7 days)
+            // Store the last selected tab key and ID in cookies (expires in 7 days)
             $.cookie('ConcreteFileChooserItemKey', item.componentKey, { expires: 7, path: '/' })
+            $.cookie('ConcreteFileChooserItemId', item.id, { expires: 7, path: '/' })
 
             // Reset Selected Files because the component always rerender after Tab switch
             // Otherwise we have to use keep-alive built-in component [@see https://vuejs.org/v2/api/#keep-alive]
