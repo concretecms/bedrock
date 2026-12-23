@@ -78,7 +78,8 @@ window._ = _
                 deleteMessageToken: null,
                 addMessageToken: null,
                 editMessageToken: null,
-                flagMessageToken: null
+                flagMessageToken: null,
+                rateMessageToken: null
             }, options)
 
             var enablePosting = (obj.options.addMessageToken != '') ? 1 : 0
@@ -450,8 +451,11 @@ window._ = _
                     cnvID: obj.options.cnvID,
                     cID: obj.options.cID,
                     blockID: obj.options.blockID,
+                    bID: obj.options.blockID,
+                    blockAreaHandle: obj.options.blockAreaHandle,
                     cnvMessageID: cnvMessageID,
-                    cnvRatingTypeHandle: cnvRatingTypeHandle
+                    cnvRatingTypeHandle: cnvRatingTypeHandle,
+                    token: obj.options.rateMessageToken
                 }
                 $.ajax({
                     type: 'post',
@@ -459,6 +463,9 @@ window._ = _
                     url: CCM_DISPATCHER_FILENAME + '/ccm/frontend/conversations/rate',
                     success: function(html) {
                         $('span[data-message-rating="' + cnvMessageID + '"]').load(CCM_DISPATCHER_FILENAME + '/ccm/frontend/conversations/get_rating', {
+                            cID: obj.options.cID,
+                            bID: obj.options.blockID,
+                            blockAreaHandle: obj.options.blockAreaHandle,
                             cnvMessageID: cnvMessageID
                         })
                     }
